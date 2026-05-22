@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopSense AI — Smart Product Recommendations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="static/css/style.css"/>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVIGATION
+============================================================ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">◈</span>
+    <span class="brand-name">ShopSense<em>AI</em></span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="#" onclick="showPage('home')" class="nav-link active">Home</a>
+    <a href="#" onclick="showPage('products')" class="nav-link">Products</a>
+    <a href="#" onclick="showPage('dashboard')" class="nav-link" id="dashLink" style="display:none">Dashboard</a>
+    <a href="#" onclick="showPage('admin')" class="nav-link" id="adminLink" style="display:none">Admin</a>
+  </div>
+  <div class="nav-actions">
+    <div class="search-box">
+      <input type="text" id="globalSearch" placeholder="Search products..." oninput="liveSearch(this.value)"/>
+      <span class="search-icon">⌕</span>
+    </div>
+    <button class="cart-btn" onclick="showPage('cart')">
+      <span>🛒</span>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <div id="authButtons">
+      <button class="btn-outline" onclick="showPage('login')">Login</button>
+      <button class="btn-primary" onclick="showPage('register')">Register</button>
+    </div>
+    <div id="userMenu" style="display:none">
+      <span class="user-greeting" id="userGreeting">Hi, User</span>
+      <button class="btn-outline" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     PAGE: HOME
+============================================================ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-tag">✦ AI-Powered Shopping</div>
+      <h1 class="hero-title">Discover Products<br/><em>Made for You</em></h1>
+      <p class="hero-sub">Our AI studies what you love and recommends products you'll actually want — not just what's popular.</p>
+      <div class="hero-actions">
+        <button class="btn-hero" onclick="showPage('products')">Explore Products</button>
+        <button class="btn-hero-ghost" onclick="showPage('register')">Get Personalized Picks →</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">2,400+</span><span class="stat-label">Products</span></div>
+        <div class="stat"><span class="stat-num">98%</span><span class="stat-label">Match Rate</span></div>
+        <div class="stat"><span class="stat-num">50K+</span><span class="stat-label">Happy Users</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-card fc1">
+        <div class="fc-img">📱</div>
+        <div class="fc-label">Recommended</div>
+        <div class="fc-name">Galaxy Ultra Pro</div>
+        <div class="fc-price">₹89,999</div>
+      </div>
+      <div class="floating-card fc2">
+        <div class="fc-img">🎧</div>
+        <div class="fc-label">Top Pick</div>
+        <div class="fc-name">Studio Headphones</div>
+        <div class="fc-price">₹24,999</div>
+      </div>
+      <div class="floating-card fc3">
+        <div class="fc-img">💻</div>
+        <div class="fc-label">AI Match</div>
+        <div class="fc-name">UltraBook 15</div>
+        <div class="fc-price">₹1,19,999</div>
+      </div>
+      <div class="ai-badge">🤖 AI Active</div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section categories-section">
+    <div class="section-header">
+      <h2>Shop by Category</h2>
+      <p>Browse curated collections across every lifestyle</p>
+    </div>
+    <div class="categories-grid">
+      <div class="cat-card" onclick="filterByCategory('Electronics')">
+        <span class="cat-icon">📱</span>
+        <span class="cat-name">Electronics</span>
+        <span class="cat-count">248 items</span>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Fashion')">
+        <span class="cat-icon">👗</span>
+        <span class="cat-name">Fashion</span>
+        <span class="cat-count">512 items</span>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Home & Kitchen')">
+        <span class="cat-icon">🏠</span>
+        <span class="cat-name">Home & Kitchen</span>
+        <span class="cat-count">334 items</span>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Books')">
+        <span class="cat-icon">📚</span>
+        <span class="cat-name">Books</span>
+        <span class="cat-count">189 items</span>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Sports')">
+        <span class="cat-icon">⚽</span>
+        <span class="cat-name">Sports</span>
+        <span class="cat-count">156 items</span>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Beauty')">
+        <span class="cat-icon">💄</span>
+        <span class="cat-name">Beauty</span>
+        <span class="cat-count">278 items</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured / Trending -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Trending Now</h2>
+      <a href="#" onclick="showPage('products')" class="see-all">View All →</a>
+    </div>
+    <div class="products-grid" id="homeTrending"></div>
+  </section>
+
+  <!-- AI Recommendation Banner -->
+  <section class="ai-banner">
+    <div class="ai-banner-content">
+      <div class="ai-banner-icon">🤖</div>
+      <div>
+        <h3>How our AI works</h3>
+        <p>We use TF-IDF vectorization and cosine similarity to match your preferences with products you'll love — powered by Scikit-learn style logic, running entirely in your browser.</p>
+      </div>
+      <button class="btn-primary" onclick="showPage('register')">Try it Free</button>
+    </div>
+  </section>
+
+  <!-- Recommended for You (logged-in) -->
+  <section class="section" id="homeRecoSection" style="display:none">
+    <div class="section-header">
+      <div class="reco-badge">🤖 AI Picks</div>
+      <h2>Recommended for You</h2>
+      <p>Based on your browsing history and preferences</p>
+    </div>
+    <div class="products-grid" id="homeReco"></div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     PAGE: PRODUCTS
+============================================================ -->
+<div id="page-products" class="page">
+  <div class="page-hero products-hero">
+    <h1>All Products</h1>
+    <p>Browse our full catalogue — <span id="productCount">0</span> items</p>
+  </div>
+  <div class="products-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="filter-group">
+        <h4>Categories</h4>
+        <div class="filter-options" id="categoryFilters"></div>
+      </div>
+      <div class="filter-group">
+        <h4>Price Range</h4>
+        <input type="range" id="priceRange" min="0" max="200000" value="200000" oninput="applyFilters()"/>
+        <div class="price-labels">
+          <span>₹0</span>
+          <span id="priceVal">₹2,00,000</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4>Min Rating</h4>
+        <div class="star-filter">
+          <button class="star-btn active" onclick="setRatingFilter(0)">All</button>
+          <button class="star-btn" onclick="setRatingFilter(3)">3★+</button>
+          <button class="star-btn" onclick="setRatingFilter(4)">4★+</button>
+          <button class="star-btn" onclick="setRatingFilter(4.5)">4.5★+</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4>Sort By</h4>
+        <select id="sortBy" onchange="applyFilters()">
+          <option value="default">Default</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+      <button class="btn-outline full-w" onclick="resetFilters()">Reset Filters</button>
+    </aside>
+    <!-- Grid -->
+    <main class="products-main">
+      <div class="search-bar-top">
+        <input type="text" id="productSearch" placeholder="Search products..." oninput="applyFilters()"/>
+      </div>
+      <div class="products-grid large" id="productsGrid"></div>
+      <div class="no-results" id="noResults" style="display:none">
+        <span>🔍</span><p>No products found. Try different filters.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: PRODUCT DETAIL
+============================================================ -->
+<div id="page-detail" class="page">
+  <div class="detail-container" id="detailContainer"></div>
+  <section class="section" id="similarSection">
+    <div class="section-header">
+      <div class="reco-badge">🤖 AI Similar</div>
+      <h2>Similar Products</h2>
+    </div>
+    <div class="products-grid" id="similarGrid"></div>
+  </section>
+</div>
+
+<!-- ============================================================
+     PAGE: CART
+============================================================ -->
+<div id="page-cart" class="page">
+  <div class="page-hero">
+    <h1>Shopping Cart</h1>
+  </div>
+  <div class="cart-layout">
+    <div class="cart-items" id="cartItems">
+      <div class="empty-cart" id="emptyCart">
+        <span>🛒</span>
+        <p>Your cart is empty</p>
+        <button class="btn-primary" onclick="showPage('products')">Start Shopping</button>
+      </div>
+    </div>
+    <div class="cart-summary" id="cartSummary" style="display:none">
+      <h3>Order Summary</h3>
+      <div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+      <div class="summary-row"><span>Shipping</span><span class="green">Free</span></div>
+      <div class="summary-row"><span>GST (18%)</span><span id="cartGst">₹0</span></div>
+      <div class="summary-row total"><span>Total</span><span id="cartTotal">₹0</span></div>
+      <button class="btn-primary full-w" onclick="showPage('checkout')">Proceed to Checkout</button>
+      <button class="btn-outline full-w" onclick="showPage('products')">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: CHECKOUT
+============================================================ -->
+<div id="page-checkout" class="page">
+  <div class="page-hero">
+    <h1>Checkout</h1>
+  </div>
+  <div class="checkout-layout">
+    <div class="checkout-form">
+      <div class="form-card">
+        <h3>📦 Shipping Information</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name</label><input type="text" id="shipName" placeholder="Rahul Sharma"/></div>
+          <div class="form-group"><label>Email</label><input type="email" id="shipEmail" placeholder="rahul@example.com"/></div>
+          <div class="form-group"><label>Phone</label><input type="tel" id="shipPhone" placeholder="+91 9876543210"/></div>
+          <div class="form-group"><label>Address</label><input type="text" id="shipAddress" placeholder="123, MG Road"/></div>
+          <div class="form-group"><label>City</label><input type="text" id="shipCity" placeholder="Mumbai"/></div>
+          <div class="form-group"><label>Pincode</label><input type="text" id="shipPin" placeholder="400001"/></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3>💳 Payment Method</h3>
+        <div class="payment-options">
+          <label class="pay-opt active" id="payRazorpay">
+            <input type="radio" name="payment" value="razorpay" checked/>
+            <span class="pay-icon">💳</span>
+            <div>
+              <strong>Razorpay</strong>
+              <small>Cards, UPI, NetBanking, Wallets</small>
+            </div>
+          </label>
+          <label class="pay-opt" id="payCOD">
+            <input type="radio" name="payment" value="cod"/>
+            <span class="pay-icon">💵</span>
+            <div>
+              <strong>Cash on Delivery</strong>
+              <small>Pay when you receive</small>
+            </div>
+          </label>
+        </div>
+        <div class="razorpay-note" id="razorpayNote">
+          <p>🔒 Powered by <strong>Razorpay</strong> — India's most trusted payment gateway. Your payment info is 100% secure.</p>
+        </div>
+      </div>
+    </div>
+    <div class="checkout-summary">
+      <h3>Order Summary</h3>
+      <div id="checkoutItems"></div>
+      <div class="summary-row"><span>Subtotal</span><span id="coSubtotal">₹0</span></div>
+      <div class="summary-row"><span>GST (18%)</span><span id="coGst">₹0</span></div>
+      <div class="summary-row total"><span>Total</span><span id="coTotal">₹0</span></div>
+      <button class="btn-primary full-w" onclick="placeOrder()">Place Order & Pay</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: ORDER SUCCESS
+============================================================ -->
+<div id="page-success" class="page">
+  <div class="success-container">
+    <div class="success-icon">✓</div>
+    <h2>Order Placed Successfully!</h2>
+    <p>Your order <strong id="orderId"></strong> has been confirmed and will be delivered in 3-5 business days.</p>
+    <div class="success-details" id="successDetails"></div>
+    <button class="btn-primary" onclick="showPage('dashboard')">View My Orders</button>
+    <button class="btn-outline" onclick="showPage('products')">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: LOGIN
+============================================================ -->
+<div id="page-login" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">◈ ShopSense<em>AI</em></div>
+      <h2>Welcome Back</h2>
+      <p class="auth-sub">Login to get personalized recommendations</p>
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••"/></div>
+      <div id="loginError" class="error-msg"></div>
+      <button class="btn-primary full-w" onclick="login()">Login</button>
+      <p class="auth-switch">Don't have an account? <a href="#" onclick="showPage('register')">Register</a></p>
+      <div class="demo-creds">
+        <strong>Demo Accounts:</strong><br/>
+        User: user@demo.com / demo123<br/>
+        Admin: admin@demo.com / admin123
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: REGISTER
+============================================================ -->
+<div id="page-register" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">◈ ShopSense<em>AI</em></div>
+      <h2>Create Account</h2>
+      <p class="auth-sub">Join and let AI find your perfect products</p>
+      <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Rahul Sharma"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Min 6 characters"/></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="regPass2" placeholder="Repeat password"/></div>
+      <div class="form-group">
+        <label>Interests (select all that apply)</label>
+        <div class="interest-chips" id="interestChips">
+          <span class="chip" onclick="toggleChip(this)">📱 Electronics</span>
+          <span class="chip" onclick="toggleChip(this)">👗 Fashion</span>
+          <span class="chip" onclick="toggleChip(this)">🏠 Home & Kitchen</span>
+          <span class="chip" onclick="toggleChip(this)">📚 Books</span>
+          <span class="chip" onclick="toggleChip(this)">⚽ Sports</span>
+          <span class="chip" onclick="toggleChip(this)">💄 Beauty</span>
+        </div>
+      </div>
+      <div id="regError" class="error-msg"></div>
+      <button class="btn-primary full-w" onclick="register()">Create Account</button>
+      <p class="auth-switch">Already have an account? <a href="#" onclick="showPage('login')">Login</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: USER DASHBOARD
+============================================================ -->
+<div id="page-dashboard" class="page">
+  <div class="page-hero">
+    <h1>My Dashboard</h1>
+    <p id="dashWelcome">Welcome back!</p>
+  </div>
+  <div class="dashboard-layout">
+    <div class="dash-stats">
+      <div class="dash-stat-card">
+        <span class="dsc-icon">🛒</span>
+        <div><span class="dsc-num" id="dscOrders">0</span><span class="dsc-label">Orders</span></div>
+      </div>
+      <div class="dash-stat-card">
+        <span class="dsc-icon">👁️</span>
+        <div><span class="dsc-num" id="dscViewed">0</span><span class="dsc-label">Viewed</span></div>
+      </div>
+      <div class="dash-stat-card">
+        <span class="dsc-icon">❤️</span>
+        <div><span class="dsc-num" id="dscWishlist">0</span><span class="dsc-label">Wishlist</span></div>
+      </div>
+      <div class="dash-stat-card">
+        <span class="dsc-icon">💰</span>
+        <div><span class="dsc-num" id="dscSpent">₹0</span><span class="dsc-label">Total Spent</span></div>
+      </div>
+    </div>
+
+    <div class="dash-section">
+      <h3>My Orders</h3>
+      <div id="dashOrders"><p class="muted">No orders yet.</p></div>
+    </div>
+
+    <div class="dash-section">
+      <h3>Recently Viewed</h3>
+      <div class="products-grid small" id="dashViewed"></div>
+    </div>
+
+    <div class="dash-section">
+      <div class="reco-badge">🤖 AI</div>
+      <h3>Your Personalized Recommendations</h3>
+      <div class="products-grid small" id="dashReco"></div>
+    </div>
+
+    <div class="dash-section">
+      <h3>Browse History</h3>
+      <div id="dashHistory"><p class="muted">Nothing browsed yet.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: ADMIN DASHBOARD
+============================================================ -->
+<div id="page-admin" class="page">
+  <div class="page-hero admin-hero">
+    <h1>⚙️ Admin Dashboard</h1>
+    <p>Manage products, users, and view analytics</p>
+  </div>
+  <div class="admin-layout">
+
+    <!-- Admin Stats -->
+    <div class="dash-stats">
+      <div class="dash-stat-card">
+        <span class="dsc-icon">📦</span>
+        <div><span class="dsc-num" id="adminProducts">0</span><span class="dsc-label">Products</span></div>
+      </div>
+      <div class="dash-stat-card">
+        <span class="dsc-icon">👥</span>
+        <div><span class="dsc-num" id="adminUsers">0</span><span class="dsc-label">Users</span></div>
+      </div>
+      <div class="dash-stat-card">
+        <span class="dsc-icon">📋</span>
+        <div><span class="dsc-num" id="adminOrders">0</span><span class="dsc-label">Orders</span></div>
+      </div>
+      <div class="dash-stat-card">
+        <span class="dsc-icon">💰</span>
+        <div><span class="dsc-num" id="adminRevenue">₹0</span><span class="dsc-label">Revenue</span></div>
+      </div>
+    </div>
+
+    <!-- Add Product -->
+    <div class="admin-card">
+      <h3>➕ Add New Product</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Product Name</label><input type="text" id="apName" placeholder="e.g. Sony WH-1000XM5"/></div>
+        <div class="form-group"><label>Category</label>
+          <select id="apCategory">
+            <option>Electronics</option><option>Fashion</option><option>Home & Kitchen</option>
+            <option>Books</option><option>Sports</option><option>Beauty</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Price (₹)</label><input type="number" id="apPrice" placeholder="29999"/></div>
+        <div class="form-group"><label>Rating (0-5)</label><input type="number" id="apRating" placeholder="4.5" min="0" max="5" step="0.1"/></div>
+        <div class="form-group full-col"><label>Description</label><textarea id="apDesc" placeholder="Product description..."></textarea></div>
+        <div class="form-group"><label>Emoji Icon</label><input type="text" id="apEmoji" placeholder="📱"/></div>
+        <div class="form-group"><label>Keywords (comma separated)</label><input type="text" id="apKeywords" placeholder="wireless, premium, noise cancelling"/></div>
+      </div>
+      <button class="btn-primary" onclick="adminAddProduct()">Add Product</button>
+      <div id="apMsg" class="success-msg"></div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="admin-card">
+      <h3>📦 All Products</h3>
+      <div class="table-wrap"><table class="admin-table" id="adminProductTable">
+        <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Rating</th><th>Actions</th></tr></thead>
+        <tbody id="adminProductBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="admin-card">
+      <h3>👥 Registered Users</h3>
+      <div class="table-wrap"><table class="admin-table">
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Interests</th><th>Orders</th></tr></thead>
+        <tbody id="adminUserBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="admin-card">
+      <h3>📋 All Orders</h3>
+      <div class="table-wrap"><table class="admin-table">
+        <thead><tr><th>Order ID</th><th>User</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody id="adminOrderBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- Recommendation Analytics -->
+    <div class="admin-card">
+      <h3>🤖 Recommendation Analytics</h3>
+      <div id="recoAnalytics" class="reco-analytics"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     TOAST NOTIFICATION
+============================================================ -->
+<div id="toast" class="toast"></div>
+
+<!-- ============================================================
+     MODAL: EDIT PRODUCT (ADMIN)
+============================================================ -->
+<div id="editModal" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <h3>Edit Product</h3>
+    <input type="hidden" id="editId"/>
+    <div class="form-group"><label>Name</label><input type="text" id="editName"/></div>
+    <div class="form-group"><label>Price</label><input type="number" id="editPrice"/></div>
+    <div class="form-group"><label>Rating</label><input type="number" id="editRating" step="0.1" min="0" max="5"/></div>
+    <div class="form-group"><label>Description</label><textarea id="editDesc"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveEdit()">Save Changes</button>
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="static/js/data.js"></script>
+<script src="static/js/ai.js"></script>
+<script src="static/js/app.js"></script>
+</body>
+</html>
